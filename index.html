@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLEACH - Awaken Your Bankai</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;700;900&family=Cinzel:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-bg: #0a0a0f;
+            --secondary-bg: #0f0f1a;
+            --accent-blue: #00d4ff;
+            --accent-crimson: #ff0040;
+            --accent-white: #ffffff;
+            --soul-glow: #4dd0e1;
+            --hollow-purple: #9c27b0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: var(--primary-bg);
+            color: var(--accent-white);
+            overflow-x: hidden;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="rgba(77, 208, 225, 0.6)"/></svg>') 12 12, auto;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: var(--primary-bg);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loading-kanji {
+            font-family: 'Noto Sans JP', sans-serif;
+            font-size: 8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-crimson));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: pulse-glow 2s infinite;
+        }
+
+        .loading-text {
+            margin-top: 2rem;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            letter-spacing: 0.5rem;
+            color: var(--accent-blue);
+            animation: flicker 1.5s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { filter: drop-shadow(0 0 20px var(--accent-blue)); }
+            50% { filter: drop-shadow(0 0 40px var(--accent-crimson)); }
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Canvas Background */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, rgba(77, 208, 225, 0.1) 0%, transparent 70%);
+            z-index: -1;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 10;
+            animation: hero-reveal 2s ease-out;
+        }
+
+        .hero-kanji {
+            font-family: 'Noto Sans JP', sans-serif;
+            font-size: clamp(4rem, 15vw, 12rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-white));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 0 30px rgba(77, 208, 225, 0.8));
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .hero-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            letter-spacing: 1rem;
+            margin-bottom: 2rem;
+            color: var(--accent-white);
+            text-shadow: 0 0 20px var(--accent-blue), 0 0 40px var(--accent-blue);
+            animation: glow-pulse 3s infinite;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            font-weight: 300;
+            letter-spacing: 0.3rem;
+            color: var(--soul-glow);
+            margin-bottom: 3rem;
+        }
+
+        .cta-button {
+            padding: 1.5rem 4rem;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-crimson));
+            border: none;
+            color: white;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            letter-spacing: 0.2rem;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            box-shadow: 0 0 30px rgba(77, 208, 225, 0.5);
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+            transform: scale(0);
+            transition: transform 0.6s ease;
+        }
+
+        .cta-button:hover::before {
+            transform: scale(1);
+        }
+
+        .cta-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 50px rgba(255, 0, 64, 0.8);
+        }
+
+        @keyframes hero-reveal {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes glow-pulse {
+            0%, 100% { text-shadow: 0 0 20px var(--accent-blue), 0 0 40px var(--accent-blue); }
+            50% { text-shadow: 0 0 30px var(--accent-crimson), 0 0 60px var(--accent-crimson); }
+        }
+
+        /* Floating Swords */
+        .floating-swords {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .sword {
+            position: absolute;
+            width: 200px;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--accent-blue), var(--accent-white), var(--accent-blue), transparent);
+            box-shadow: 0 0 20px var(--accent-blue);
+            animation: sword-float 15s infinite ease-in-out;
+            opacity: 0.7;
+        }
+
+        .sword::before {
+            content: '';
+            position: absolute;
+            left: -20px;
+            top: -8px;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-blue);
+            clip-path: polygon(0 50%, 100% 0, 100% 100%);
+            box-shadow: 0 0 15px var(--accent-blue);
+        }
+
+        .sword:nth-child(1) { top: 20%; left: 10%; animation-delay: 0s; }
+        .sword:nth-child(2) { top: 60%; right: 15%; animation-delay: -5s; }
+        .sword:nth-child(3) { top: 40%; left: 70%; animation-delay: -10s; }
+
+        @keyframes sword-float {
+            0%, 100% { transform: translateY(0) rotate(45deg); }
+            25% { transform: translateY(-30px) rotate(50deg); }
+            50% { transform: translateY(0) rotate(40deg); }
+            75% { transform: translateY(30px) rotate(50deg); }
+        }
+
+        /* Story Section */
+        .story-section {
+            position: relative;
+            min-height: 100vh;
+            padding: 10rem 5%;
+            background: linear-gradient(180deg, var(--primary-bg), var(--secondary-bg));
+            z-index: 2;
+        }
+
+        .section-title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(3rem, 7vw, 5rem);
+            text-align: center;
+            margin-bottom: 5rem;
+            background: linear-gradient(135deg, var(--accent-white), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
+            box-shadow: 0 0 10px var(--accent-blue);
+        }
+
+        .manga-panels {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .manga-panel {
+            background: rgba(15, 15, 26, 0.8);
+            border: 2px solid rgba(77, 208, 225, 0.3);
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s ease;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .manga-panel.reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .manga-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(77, 208, 225, 0.1), transparent);
+            transition: left 0.8s ease;
+        }
+
+        .manga-panel:hover::before {
+            left: 100%;
+        }
+
+        .manga-panel:hover {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 30px rgba(77, 208, 225, 0.4);
+            transform: translateY(-10px);
+        }
+
+        .panel-number {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 4rem;
+            color: var(--accent-blue);
+            opacity: 0.3;
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+        }
+
+        .panel-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: var(--accent-blue);
+        }
+
+        .panel-text {
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Characters Section */
+        .characters-section {
+            position: relative;
+            min-height: 100vh;
+            padding: 10rem 5%;
+            background: var(--primary-bg);
+            overflow: hidden;
+        }
+
+        .characters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .character-card {
+            position: relative;
+            height: 400px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(255, 0, 64, 0.1));
+            border: 2px solid transparent;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.5s ease;
+        }
+
+        .character-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, var(--accent-blue) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .character-card:hover::before {
+            opacity: 0.2;
+            animation: rotate 4s linear infinite;
+        }
+
+        .character-card:hover {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 50px rgba(77, 208, 225, 0.6);
+            transform: scale(1.05) translateY(-10px);
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .character-silhouette {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 80%;
+            background: linear-gradient(180deg, transparent 0%, rgba(77, 208, 225, 0.3) 100%);
+            clip-path: polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%);
+            transition: all 0.5s ease;
+        }
+
+        .character-card:hover .character-silhouette {
+            filter: drop-shadow(0 0 30px var(--accent-blue));
+            transform: translateX(-50%) scale(1.1);
+        }
+
+        .character-name {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            letter-spacing: 0.3rem;
+            text-align: center;
+            z-index: 10;
+            color: var(--accent-white);
+            text-shadow: 0 0 20px var(--accent-blue);
+        }
+
+        .character-role {
+            position: absolute;
+            top: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.9rem;
+            letter-spacing: 0.2rem;
+            color: var(--soul-glow);
+            opacity: 0.8;
+        }
+
+        /* Battle Section */
+        .battle-section {
+            position: relative;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+        }
+
+        .battle-side {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .soul-society {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), var(--primary-bg));
+        }
+
+        .hollows {
+            background: linear-gradient(135deg, var(--primary-bg), rgba(156, 39, 176, 0.2));
+        }
+
+        .battle-side::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: 100px 100px;
+            opacity: 0.1;
+            animation: battle-pulse 3s infinite;
+        }
+
+        .soul-society::before {
+            background-image: 
+                linear-gradient(var(--accent-blue) 2px, transparent 2px),
+                linear-gradient(90deg, var(--accent-blue) 2px, transparent 2px);
+        }
+
+        .hollows::before {
+            background-image: 
+                linear-gradient(var(--hollow-purple) 2px, transparent 2px),
+                linear-gradient(90deg, var(--hollow-purple) 2px, transparent 2px);
+        }
+
+        @keyframes battle-pulse {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: 0.3; }
+        }
+
+        .battle-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2rem, 5vw, 4rem);
+            letter-spacing: 0.5rem;
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            position: relative;
+            z-index: 10;
+        }
+
+        .soul-society .battle-title {
+            color: var(--accent-blue);
+            text-shadow: 0 0 30px var(--accent-blue);
+        }
+
+        .hollows .battle-title {
+            color: var(--hollow-purple);
+            text-shadow: 0 0 30px var(--hollow-purple);
+        }
+
+        .battle-divider {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--accent-blue), var(--accent-crimson), var(--hollow-purple));
+            box-shadow: 0 0 30px var(--accent-blue), 0 0 50px var(--accent-crimson);
+            z-index: 100;
+            animation: divider-pulse 2s infinite;
+        }
+
+        @keyframes divider-pulse {
+            0%, 100% { box-shadow: 0 0 30px var(--accent-blue); }
+            50% { box-shadow: 0 0 60px var(--accent-crimson), 0 0 80px var(--hollow-purple); }
+        }
+
+        /* Bankai Gallery */
+        .bankai-section {
+            position: relative;
+            min-height: 100vh;
+            padding: 10rem 5%;
+            background: var(--secondary-bg);
+        }
+
+        .bankai-slider {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+            height: 600px;
+        }
+
+        .bankai-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.8s ease;
+            pointer-events: none;
+        }
+
+        .bankai-slide.active {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: all;
+        }
+
+        .bankai-content {
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(255, 0, 64, 0.15));
+            border: 3px solid var(--accent-blue);
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bankai-content::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, var(--accent-blue) 0%, transparent 70%);
+            animation: bankai-pulse 3s infinite;
+        }
+
+        @keyframes bankai-pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
+            50% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+        }
+
+        .bankai-name {
+            font-family: 'Noto Sans JP', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-white));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            z-index: 10;
+        }
+
+        .bankai-description {
+            font-size: 1.2rem;
+            text-align: center;
+            max-width: 600px;
+            color: rgba(255, 255, 255, 0.9);
+            z-index: 10;
+        }
+
+        .slider-controls {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            margin-top: 3rem;
+        }
+
+        .slider-btn {
+            width: 60px;
+            height: 60px;
+            border: 2px solid var(--accent-blue);
+            background: rgba(0, 212, 255, 0.1);
+            color: var(--accent-blue);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slider-btn:hover {
+            background: var(--accent-blue);
+            color: white;
+            box-shadow: 0 0 30px var(--accent-blue);
+        }
+
+        /* Portal CTA */
+        .portal-section {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-bg);
+            overflow: hidden;
+        }
+
+        .portal-bg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--accent-blue), transparent);
+            animation: portal-spin 20s linear infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes portal-spin {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .portal-content {
+            text-align: center;
+            z-index: 10;
+        }
+
+        .portal-kanji {
+            font-family: 'Noto Sans JP', sans-serif;
+            font-size: 8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-crimson));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 2rem;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .portal-text {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3rem;
+            letter-spacing: 0.5rem;
+            margin-bottom: 3rem;
+            color: var(--accent-white);
+        }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator::before {
+            content: '⌄';
+            font-size: 2rem;
+            color: var(--accent-blue);
+            filter: drop-shadow(0 0 10px var(--accent-blue));
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .battle-section {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr 1fr;
+            }
+
+            .battle-title {
+                writing-mode: horizontal-tb;
+                text-orientation: mixed;
+            }
+
+            .battle-divider {
+                top: 50%;
+                left: 0;
+                width: 100%;
+                height: 4px;
+                transform: translateY(-50%);
+            }
+
+            .hero-kanji {
+                font-size: 4rem;
+            }
+
+            .portal-kanji {
+                font-size: 4rem;
+            }
+
+            .sword {
+                display: none;
+            }
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen">
+        <div class="loading-kanji">魂</div>
+        <div class="loading-text">AWAKENING</div>
+    </div>
+
+    <!-- Particles Canvas -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="floating-swords">
+            <div class="sword"></div>
+            <div class="sword"></div>
+            <div class="sword"></div>
+        </div>
+        <div class="hero-content">
+            <div class="hero-kanji">卍解</div>
+            <h1 class="hero-title">AWAKEN YOUR BANKAI</h1>
+            <p class="hero-subtitle">ENTER THE WORLD OF SOUL REAPERS</p>
+            <button class="cta-button">BEGIN JOURNEY</button>
+        </div>
+        <div class="scroll-indicator"></div>
+    </section>
+
+    <!-- Story Section -->
+    <section class="story-section">
+        <h2 class="section-title">THE LEGEND</h2>
+        <div class="manga-panels">
+            <div class="manga-panel">
+                <div class="panel-number">01</div>
+                <h3 class="panel-title">Soul Society</h3>
+                <p class="panel-text">A realm where departed souls dwell, protected by the Shinigami who maintain balance between the living world and the afterlife. Here, spiritual energy flows like rivers of light.</p>
+            </div>
+            <div class="manga-panel">
+                <div class="panel-number">02</div>
+                <h3 class="panel-title">The Hollows</h3>
+                <p class="panel-text">Corrupted souls that prey upon the living and the dead. Their hunger knows no bounds, threatening to consume all spiritual energy in their path.</p>
+            </div>
+            <div class="manga-panel">
+                <div class="panel-number">03</div>
+                <h3 class="panel-title">Zanpakutō</h3>
+                <p class="panel-text">Every Soul Reaper's blade is unique, a manifestation of their very soul. To master it is to master oneself, unlocking power beyond imagination.</p>
+            </div>
+            <div class="manga-panel">
+                <div class="panel-number">04</div>
+                <h3 class="panel-title">Bankai</h3>
+                <p class="panel-text">The ultimate release of a Zanpakutō's power. Few achieve it, but those who do command forces that can reshape reality itself.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Characters Section -->
+    <section class="characters-section">
+        <h2 class="section-title">SOUL REAPERS</h2>
+        <div class="characters-grid">
+            <div class="character-card">
+                <div class="character-role">SUBSTITUTE SOUL REAPER</div>
+                <div class="character-silhouette"></div>
+                <div class="character-name">ICHIGO</div>
+            </div>
+            <div class="character-card">
+                <div class="character-role">CAPTAIN COMMANDER</div>
+                <div class="character-silhouette"></div>
+                <div class="character-name">YAMAMOTO</div>
+            </div>
+            <div class="character-card">
+                <div class="character-role">CAPTAIN - 6TH DIVISION</div>
+                <div class="character-silhouette"></div>
+                <div class="character-name">BYAKUYA</div>
+            </div>
+            <div class="character-card">
+                <div class="character-role">CAPTAIN - 10TH DIVISION</div>
+                <div class="character-silhouette"></div>
+                <div class="character-name">TŌSHIRŌ</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Battle Section -->
+    <section class="battle-section">
+        <div class="battle-side soul-society">
+            <h2 class="battle-title">護廷十三隊</h2>
+        </div>
+        <div class="battle-divider"></div>
+        <div class="battle-side hollows">
+            <h2 class="battle-title">虚</h2>
+        </div>
+    </section>
+
+    <!-- Bankai Gallery -->
+    <section class="bankai-section">
+        <h2 class="section-title">BANKAI UNLEASHED</h2>
+        <div class="bankai-slider">
+            <div class="bankai-slide active">
+                <div class="bankai-content">
+                    <div class="bankai-name">天鎖斬月</div>
+                    <p class="bankai-description">Tensa Zangetsu - The blade that condenses immense power into incredible speed, allowing its wielder to move faster than the eye can see.</p>
+                </div>
+            </div>
+            <div class="bankai-slide">
+                <div class="bankai-content">
+                    <div class="bankai-name">千本桜景厳</div>
+                    <p class="bankai-description">Senbonzakura Kageyoshi - A thousand blade petals dance in the wind, each one a lethal edge that can cut through anything.</p>
+                </div>
+            </div>
+            <div class="bankai-slide">
+                <div class="bankai-content">
+                    <div class="bankai-name">大紅蓮氷輪丸</div>
+                    <p class="bankai-description">Daiguren Hyōrinmaru - The most powerful ice-type Zanpakutō, capable of controlling the very heavens.</p>
+                </div>
+            </div>
+        </div>
+        <div class="slider-controls">
+            <button class="slider-btn" id="prev-btn">‹</button>
+            <button class="slider-btn" id="next-btn">›</button>
+        </div>
+    </section>
+
+    <!-- Portal CTA -->
+    <section class="portal-section">
+        <div class="portal-bg"></div>
+        <div class="portal-content">
+            <div class="portal-kanji">魂</div>
+            <h2 class="portal-text">ENTER THE SOUL SOCIETY</h2>
+            <button class="cta-button">ACTIVATE PORTAL</button>
+        </div>
+    </section>
+
+    <script>
+        // Loading Screen
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.querySelector('.loading-screen').classList.add('hidden');
+            }, 2500);
+        });
+
+        // Particles Canvas
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.speedY = Math.random() * 1 - 0.5;
+                this.color = Math.random() > 0.5 ? 'rgba(77, 208, 225, 0.5)' : 'rgba(255, 0, 64, 0.5)';
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x > canvas.width || this.x < 0) this.speedX *= -1;
+                if (this.y > canvas.height || this.y < 0) this.speedY *= -1;
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        const particles = [];
+        for (let i = 0; i < 100; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        animateParticles();
+
+        // Mouse movement effect
+        let mouseX = 0;
+        let mouseY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+
+            particles.forEach(particle => {
+                const dx = mouseX - particle.x;
+                const dy = mouseY - particle.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < 100) {
+                    particle.speedX -= dx / distance * 0.1;
+                    particle.speedY -= dy / distance * 0.1;
+                }
+            });
+        });
+
+        // Scroll reveal animations
+        const observerOptions = {
+            threshold: 0.2,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('reveal');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.manga-panel').forEach(panel => {
+            observer.observe(panel);
+        });
+
+        // Bankai Slider
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.bankai-slide');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        function showSlide(index) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[index].classList.add('active');
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentSlide = (currentSlide + 1) % slides.length;
+            showSlide(currentSlide);
+        });
+
+        prevBtn.addEventListener('click', () => {
+            currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+            showSlide(currentSlide);
+        });
+
+        // Auto-advance slider
+        setInterval(() => {
+            currentSlide = (currentSlide + 1) % slides.length;
+            showSlide(currentSlide);
+        }, 5000);
+
+        // Scroll indicator
+        window.addEventListener('scroll', () => {
+            const scrollIndicator = document.querySelector('.scroll-indicator');
+            if (window.scrollY > 100) {
+                scrollIndicator.style.opacity = '0';
+            } else {
+                scrollIndicator.style.opacity = '1';
+            }
+        });
+
+        // Resize handling
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // CTA Button interactions
+        document.querySelectorAll('.cta-button').forEach(button => {
+            button.addEventListener('click', () => {
+                // Create shockwave effect
+                const shockwave = document.createElement('div');
+                shockwave.style.position = 'fixed';
+                shockwave.style.top = '50%';
+                shockwave.style.left = '50%';
+                shockwave.style.transform = 'translate(-50%, -50%)';
+                shockwave.style.width = '10px';
+                shockwave.style.height = '10px';
+                shockwave.style.borderRadius = '50%';
+                shockwave.style.border = '3px solid rgba(77, 208, 225, 0.8)';
+                shockwave.style.pointerEvents = 'none';
+                shockwave.style.zIndex = '10000';
+                document.body.appendChild(shockwave);
+
+                setTimeout(() => {
+                    shockwave.style.transition = 'all 1s ease-out';
+                    shockwave.style.width = '2000px';
+                    shockwave.style.height = '2000px';
+                    shockwave.style.opacity = '0';
+                }, 10);
+
+                setTimeout(() => {
+                    shockwave.remove();
+                }, 1100);
+            });
+        });
+    </script>
+</body>
+</html>
